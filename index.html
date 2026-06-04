@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#5f4b8b" />
+  <title>Need Log</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="safe-top-shield" aria-hidden="true"></div>
+  <div class="app-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Life OS Module</p>
+        <h1>Need Log</h1>
+        <p class="subhead">Capture what needs to be bought, fixed, researched, scheduled, decided, or handled.</p>
+      </div>
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme">☼</button>
+    </header>
+
+    <main>
+      <section class="panel today-panel">
+        <div class="today-top">
+          <div>
+            <p class="section-kicker">Current State</p>
+            <h2 id="localDateLabel">—</h2>
+            <p id="timezoneLabel" class="muted">Local timezone</p>
+          </div>
+          <div class="battery-ring" aria-label="Need clarity">
+            <strong id="clarityValue">0</strong>
+            <span>open</span>
+          </div>
+        </div>
+
+        <div class="metric-grid">
+          <article class="metric-card"><span>Open Needs</span><strong id="openCount">0</strong></article>
+          <article class="metric-card"><span>Urgent</span><strong id="urgentCount">0</strong></article>
+          <article class="metric-card"><span>Done Week</span><strong id="doneWeekCount">0</strong></article>
+          <article class="metric-card"><span>Oldest</span><strong id="oldestAge">—</strong></article>
+        </div>
+
+        <div class="threshold-line">
+          <div class="threshold-copy">
+            <strong id="thresholdStatus">Clear</strong>
+            <span id="thresholdNote">No open needs logged yet.</span>
+          </div>
+          <div class="meter-track"><div id="loadBar" class="meter-fill"></div></div>
+        </div>
+      </section>
+
+      <section class="panel quick-panel">
+        <div class="section-heading">
+          <h2>Quick Capture</h2>
+          <p>Capture the need, not the full project.</p>
+        </div>
+
+        <form id="entryForm" class="entry-form">
+          <input type="hidden" id="entryId" />
+          <label class="field">
+            <span>Need</span>
+            <input id="need" type="text" list="needList" placeholder="Furniture wipes, new rug, call dentist..." required />
+            <datalist id="needList">
+              <option value="Furniture wipes"></option>
+              <option value="New rug"></option>
+              <option value="Dog food"></option>
+              <option value="Schedule appointment"></option>
+              <option value="Research option"></option>
+              <option value="Replace household item"></option>
+            </datalist>
+          </label>
+
+          <div class="chip-group" role="group" aria-label="Need category">
+            <button type="button" data-category="Purchase" class="chip selected">Purchase</button>
+            <button type="button" data-category="Repair" class="chip">Repair</button>
+            <button type="button" data-category="Research" class="chip">Research</button>
+            <button type="button" data-category="Decision" class="chip">Decision</button>
+            <button type="button" data-category="Appointment" class="chip">Appt</button>
+            <button type="button" data-category="Household" class="chip">Household</button>
+            <button type="button" data-category="Health" class="chip">Health</button>
+            <button type="button" data-category="Other" class="chip">Other</button>
+          </div>
+
+          <div class="form-grid">
+            <label class="field"><span>Status</span><select id="status"><option>Open</option><option>In Progress</option><option>Done</option></select></label>
+            <label class="field"><span>Priority</span><select id="priority"><option value="1">1 · Low</option><option value="2">2 · Normal</option><option value="3">3 · Soon</option><option value="4">4 · Urgent</option></select></label>
+            <label class="field date-field"><span>Date</span><input id="date" type="date" /></label>
+            <label class="field time-field"><span>Time</span><input id="time" type="time" /></label>
+          </div>
+
+          <details class="optional-details">
+            <summary>Optional details</summary>
+            <label class="field"><span>Place / context</span><input id="context" type="text" placeholder="Target, Amazon, sofa, house, Marlowe..." /></label>
+            <label class="field"><span>Short note</span><input id="note" type="text" maxlength="220" placeholder="Only if needed — keep it short." /></label>
+          </details>
+
+          <div class="actions">
+            <button class="primary-btn" type="submit">Save Need</button>
+            <button id="resetBtn" class="secondary-btn" type="button">Reset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><h2>Fast Add</h2><p>Use these when speed matters.</p></div>
+        <div class="preset-grid" id="presetGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><h2>Breakdown</h2><p>Where open needs are concentrated.</p></div>
+        <div class="breakdown-grid">
+          <div><h3>By Category</h3><div id="categoryBreakdown" class="bar-list"></div></div>
+          <div><h3>By Status</h3><div id="statusBreakdown" class="bar-list"></div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading row-heading">
+          <div><h2>Need Stream</h2><p id="entryCountLabel">0 entries</p></div>
+          <select id="statusFilter" aria-label="Filter by status"><option value="active">Open + In Progress</option><option value="open">Open</option><option value="progress">In Progress</option><option value="done">Done</option><option value="all">All</option></select>
+        </div>
+        <div id="entriesList" class="entries-list"></div>
+      </section>
+
+      <section class="panel data-panel">
+        <div class="section-heading"><h2>Data</h2><p>Private, local, portable.</p></div>
+        <div class="actions wrap">
+          <button id="exportBtn" class="secondary-btn" type="button">Export JSON</button>
+          <label class="secondary-btn import-label">Import JSON<input id="importFile" type="file" accept="application/json,.json" hidden /></label>
+          <button id="clearAllBtn" class="danger-btn" type="button">Clear All</button>
+        </div>
+        <p id="lastExportLabel" class="muted small-note">Last export: never</p>
+      </section>
+    </main>
+  </div>
+
+  <template id="entryTemplate">
+    <article class="entry-card">
+      <div class="entry-main">
+        <div>
+          <p class="entry-title"></p>
+          <p class="entry-meta"></p>
+          <p class="entry-note"></p>
+        </div>
+        <div class="score-pill"></div>
+      </div>
+      <div class="entry-actions">
+        <button class="ghost-btn mark-done" type="button">Done</button>
+        <button class="ghost-btn edit-entry" type="button">Edit</button>
+        <button class="ghost-btn duplicate-entry" type="button">Duplicate</button>
+        <button class="danger-text delete-entry" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+  <script src="app.js"></script>
+</body>
+</html>
